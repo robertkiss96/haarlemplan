@@ -1,0 +1,30 @@
+# Haarlem Plan - whole-site password protection
+# Every file and folder below this one requires a login.
+
+# --- Force HTTPS (free SSL from STRATO). If the site goes into a redirect
+# loop after upload, you can also just enable "SSL afdwingen" in the
+# STRATO klantenlogin and delete this block.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# --- Do not show directory listings
+Options -Indexes
+
+# --- Password protection for the entire site
+# NOTE: the AuthUserFile path must be the absolute server path to .htpasswd.
+# On STRATO this is normally:  /home/strato/www/<first two letters>/<domain>/htdocs/.htpasswd
+# If login fails with an error, open /admin/ (after temporarily renaming this
+# file to .htaccess.off) - it displays the correct DOCUMENT_ROOT to use here.
+AuthType Basic
+AuthName "Haarlem Plan - private"
+AuthUserFile /home/strato/www/ha/www.haarlemplan.nl/htdocs/.htpasswd
+Require valid-user
+
+# --- Never serve the hidden config files themselves
+<FilesMatch "^\.">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
